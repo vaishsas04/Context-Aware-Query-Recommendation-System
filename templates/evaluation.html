@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Evaluation &amp; Benchmark</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <nav class="top-nav" aria-label="Workspace navigation">
+      <a class="back-link" href="{{ url_for('index') }}">&larr; Back to Dashboard</a>
+    </nav>
+
+    <header class="workspace-header">
+      <h1>Model Evaluation &amp; Ablation Benchmark</h1>
+    </header>
+
+    <section class="panel">
+      <form method="POST" action="{{ url_for('evaluation') }}" class="eval-controls">
+        <div>
+          <label for="top_k">Ranking ablation cutoff (Top-K)</label>
+          <select name="top_k" id="top_k">
+            <option value="3" {% if top_k == 3 %}selected{% endif %}>Top 3 (K = 3)</option>
+            <option value="5" {% if top_k == 5 %}selected{% endif %}>Top 5 (K = 5)</option>
+            <option value="8" {% if top_k == 8 %}selected{% endif %}>Top 8 (K = 8)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-accent">Re-run Evaluation Benchmark</button>
+        {% if classifier_report and ranking_report %}
+        <button type="button" class="btn-secondary" id="export-eval-btn">Export JSON Report</button>
+        {% endif %}
+      </form>
+      {% if eval_error %}<div class="error">{{ eval_error }}</div>{% endif %}
+    </section>
+
+    {% if classifier_report %}
+    <section class="results">
+      <div class="result-heading">
+        <div><h2>1. Intent Classification Benchmark ({{ classifier_report.folds }}-Fold Stratified CV)</h2></div>
+        <span class="count">{{ classifier_report.dataset_size }} samples · {{ classifier_report.num_classes }} intents</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead>
+            <tr>
+              <th>Classifier</th>
+              <th>Accuracy</th>
+              <th>Macro Precision</th>
+              <th>Macro Recall</th>
+              <th>Macro F1</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in classifier_report.models %}
+            <tr {% if row.model == classifier_report.best_model %}class="best-row"{% endif %}>
+              <td>{{ row.model }}{% if row.model == classifier_report.best_model %} <span class="topic">Best</span>{% endif %}</td>
+              <td>{{ row.accuracy }}%</td>
+              <td>{{ row.precision }}%</td>
+              <td>{{ row.recall }}%</td>
+              <td><strong>{{ row.f1 }}%</strong></td>
+              <td>{{ row.runtime_ms }} ms</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <h3>Macro F1 Comparison</h3>
+        <div class="bar-chart-list">
+          {% for row in classifier_report.models %}
+          <div class="bar-chart-row">
+            <span class="bar-chart-label">{{ row.model }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ row.f1 }}%;"></div>
+            </div>
+            <span class="bar-chart-val">{{ row.f1 }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if classifier_report.confusion_matrix %}
+      <div class="subsection">
+        <h3>Confusion Matrix — {{ classifier_report.best_model }}</h3>
+        <div class="table-wrap">
+          <table class="cm-table">
+            <thead>
+              <tr>
+                <th>Actual \ Pred</th>
+                {% for lbl in classifier_report.labels %}
+                <th>{{ lbl }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row_idx in range(classifier_report.labels|length) %}
+              <tr>
+                <th>{{ classifier_report.labels[row_idx] }}</th>
+                {% for col_idx in range(classifier_report.labels|length) %}
+                {% set val = classifier_report.confusion_matrix[row_idx][col_idx] %}
+                <td class="{% if row_idx == col_idx %}cm-diag{% elif val > 0 %}cm-off{% endif %}">{{ val }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if ranking_report %}
+    <section class="results">
+      <div class="result-heading">
+        <div><h2>2. Question Ranking Ablation Study (Top-{{ ranking_report.top_k }})</h2></div>
+        <span class="count">{{ ranking_report.num_passages }} benchmark passages</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="eval-table">
+          <thead>
+            <tr>
+              <th>Ranking Strategy</th>
+              <th>Precision@{{ ranking_report.top_k }}</th>
+              <th>Concept Recall@{{ ranking_report.top_k }}</th>
+              <th>MRR</th>
+              <th>NDCG@{{ ranking_report.top_k }}</th>
+              <th>Intra-List Diversity</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in ranking_report.strategies %}
+            <tr>
+              <td><strong>{{ row.method }}</strong></td>
+              <td>{{ row.precision_at_k }}%</td>
+              <td>{{ row.recall_at_k }}%</td>
+              <td>{{ row.mrr }}</td>
+              <td>{{ row.ndcg_at_k }}</td>
+              <td>{{ row.diversity }}%</td>
+              <td>{{ row.runtime_ms }} ms</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <h3>Concept Recall@{{ ranking_report.top_k }} vs. Intra-List Diversity</h3>
+        <div class="bar-chart-list">
+          {% for row in ranking_report.strategies %}
+          <div class="ablation-row">
+            <div class="ablation-title">{{ row.method }}</div>
+            <div class="bar-chart-row">
+              <span class="bar-chart-label">Concept Recall</span>
+              <div class="bar-track"><div class="bar-fill" style="width: {{ row.recall_at_k }}%; background: #73492d;"></div></div>
+              <span class="bar-chart-val">{{ row.recall_at_k }}%</span>
+            </div>
+            <div class="bar-chart-row">
+              <span class="bar-chart-label">Diversity (ILD)</span>
+              <div class="bar-track"><div class="bar-fill" style="width: {{ row.diversity }}%; background: #b07d56;"></div></div>
+              <span class="bar-chart-val">{{ row.diversity }}%</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if classifier_report and ranking_report %}
+    <script id="eval-report-data" type="application/json">{{ {"intent_classification": classifier_report, "ranking_ablation": ranking_report} | tojson }}</script>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('export-eval-btn');
+      const dataScript = document.getElementById('eval-report-data');
+      if (!btn || !dataScript) return;
+
+      btn.addEventListener('click', () => {
+        const blob = new Blob([dataScript.textContent], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'mtech-evaluation-benchmark.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
