@@ -1,0 +1,71 @@
+topic,intent,question
+Machine Learning,definition,What is machine learning and how does it differ from traditional programming?
+NLP,definition,What is natural language processing and what problems does it solve?
+Question Recommendation,definition,What is a context-aware question recommendation system?
+Database,definition,What is a relational database management system?
+OCR,definition,What is optical character recognition and where is it used?
+Deep Learning,definition,What is an artificial neural network and what is a perceptron?
+Information Retrieval,definition,What is TF-IDF and why does it weight terms by inverse document frequency?
+Algorithms,definition,What is a minimum spanning tree in graph theory?
+NLP,definition,What are word embeddings and sentence embeddings?
+Machine Learning,definition,What is overfitting in predictive modeling?
+Machine Learning,comparison,What is the difference between supervised and unsupervised learning?
+NLP,comparison,How does semantic similarity differ from exact keyword matching?
+Database,comparison,How are SQL databases different from NoSQL document stores?
+NLP,comparison,What is the difference between Word2Vec and Sentence-BERT embeddings?
+Question Recommendation,comparison,What is the difference between retrieval-based and generative question recommendation?
+Algorithms,comparison,How does Kruskal's algorithm differ from Prim's algorithm?
+Machine Learning,comparison,What is the difference between bagging and boosting ensembles?
+OCR,comparison,How does classical template matching OCR compare to LSTM-based Tesseract OCR?
+Information Retrieval,comparison,How does BM25 ranking differ from standard cosine TF-IDF similarity?
+Machine Learning,comparison,What is the difference between L1 Lasso and L2 Ridge regularization?
+NLP,mechanism,How does cosine similarity measure angular closeness between text vectors?
+Machine Learning,mechanism,How does gradient descent update model parameters during training?
+NLP,mechanism,How does self-attention compute contextual token representations in transformers?
+Question Recommendation,mechanism,How does Maximal Marginal Relevance balance relevance and diversity in ranking?
+OCR,mechanism,How does Tesseract segment lines and words before character classification?
+Algorithms,mechanism,How does Union-Find detect cycles in Kruskal's minimum spanning tree algorithm?
+Deep Learning,mechanism,How does backpropagation propagate error gradients through hidden layers?
+NLP,mechanism,How does the TextRank graph algorithm identify central sentences and keyphrases?
+Machine Learning,mechanism,How does logistic regression map linear features to calibrated class probabilities?
+Information Retrieval,mechanism,How does TruncatedSVD project sparse TF-IDF vectors into a latent semantic space?
+Machine Learning,application,What are real-world applications of machine learning in healthcare and finance?
+NLP,application,What are the main enterprise applications of natural language processing?
+OCR,application,Where is OCR applied in automated invoice and document digitization?
+Database,application,When is MongoDB preferred over a relational database in production?
+Deep Learning,application,What are practical applications of convolutional neural networks in vision?
+Question Recommendation,application,How are follow-up question recommenders used in intelligent tutoring systems?
+Information Retrieval,application,How is semantic vector search used in retrieval-augmented generation pipelines?
+Algorithms,application,What are real-world network design applications of minimum spanning trees?
+NLP,application,How is text classification applied to automated customer support routing?
+Machine Learning,application,How are clustering algorithms used for customer segmentation?
+Machine Learning,evaluation,How is the performance of a classification model evaluated using precision and recall?
+Question Recommendation,evaluation,Which metrics evaluate top-k ranking quality such as MRR and NDCG?
+Machine Learning,evaluation,Why is stratified k-fold cross-validation preferred over a single train-test split?
+NLP,evaluation,How do BLEU and ROUGE evaluate generated text and summaries?
+OCR,evaluation,How are Character Error Rate and Word Error Rate used to benchmark OCR accuracy?
+Machine Learning,evaluation,What does a confusion matrix reveal about per-class misclassifications?
+Information Retrieval,evaluation,How is Precision@K computed for ranked retrieval results?
+Machine Learning,evaluation,Why is macro-averaged F1 score important for multi-class imbalanced datasets?
+Question Recommendation,evaluation,How is intra-list diversity measured to verify non-redundant recommendations?
+Machine Learning,evaluation,How do ROC-AUC and PR-AUC differ when evaluating binary classifiers?
+NLP,methodology,What are the main steps involved in a text preprocessing pipeline?
+Machine Learning,methodology,How should raw tabular data be split and scaled to prevent data leakage?
+OCR,methodology,What image preprocessing steps improve OCR accuracy on noisy scans?
+NLP,methodology,How is tokenization performed before building an n-gram vocabulary?
+Question Recommendation,methodology,How can user intent be inferred from short conversational queries?
+Machine Learning,methodology,How are hyperparameters tuned systematically using cross-validated grid search?
+Data Engineering,methodology,How should missing values and outliers be handled during feature engineering?
+NLP,methodology,How can keyphrases be extracted from an unlabelled document without a corpus?
+Machine Learning,methodology,How do you select the optimal number of components in dimensionality reduction?
+Question Recommendation,methodology,How can candidate questions be generated dynamically from extracted concepts?
+Deep Learning,architecture,What are the core layers inside a transformer encoder block?
+Database,architecture,How should conversation history and session logs be structured in a database?
+NLP,architecture,How does a bi-encoder Sentence-BERT architecture enable fast semantic search?
+OCR,architecture,How are CNN feature extractors and BiLSTM sequence layers combined in modern OCR?
+Machine Learning,architecture,How does a scikit-learn Pipeline prevent leakage between vectorizer and classifier?
+Web Systems,architecture,How does a Flask backend integrate asynchronous document parsing with ML inference?
+Information Retrieval,architecture,How is a hybrid two-stage retrieve-and-rerank pipeline designed?
+Deep Learning,architecture,How do residual skip connections stabilize deep neural network training?
+Database,architecture,How does indexing speed up query execution in relational databases?
+Web Systems,architecture,How can modular separation of NLP inference and web routing improve maintainability?

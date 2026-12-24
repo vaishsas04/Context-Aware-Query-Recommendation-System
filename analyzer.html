@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document &amp; Keyphrase Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <nav class="top-nav" aria-label="Workspace navigation">
+      <a class="back-link" href="{{ url_for('index') }}">&larr; Back to Dashboard</a>
+    </nav>
+
+    <header class="workspace-header">
+      <h1>Document &amp; Keyphrase Analyzer</h1>
+    </header>
+
+    <section class="panel">
+      <form method="POST" action="{{ url_for('analyzer') }}" enctype="multipart/form-data">
+        <label for="analyzer_text">Paste text to analyze</label>
+        <textarea id="analyzer_text" name="analyzer_text" rows="6"
+          placeholder="Paste text here or upload a TXT, PDF, or DOCX file below...">{{ analyzer_text }}</textarea>
+
+        <div class="or">OR UPLOAD A DOCUMENT</div>
+        <label class="upload" for="analyzer_file">
+          <span class="upload-title">Choose TXT, PDF or DOCX file</span>
+          <span class="file-name" data-file-label="analyzer_file">No file selected</span>
+          <input id="analyzer_file" type="file" name="analyzer_file" accept=".txt,.pdf,.docx">
+        </label>
+
+        <button type="submit">Analyze Content &amp; Keyphrases</button>
+      </form>
+      {% if analyzer_error %}<div class="error">{{ analyzer_error }}</div>{% endif %}
+    </section>
+
+    {% if analyzer_stats %}
+    <section class="results">
+      <div class="result-heading">
+        <div><h2>Document Metrics &amp; Keyphrases{% if analyzer_source_name %} · {{ analyzer_source_name }}{% endif %}</h2></div>
+        <span class="count">{{ analyzer_keyphrases|length }} keyphrases</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_stats.words }}</span>
+          <span class="stat-label">Words</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_stats.sentences }}</span>
+          <span class="stat-label">Sentences</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_stats.lines }}</span>
+          <span class="stat-label">Lines</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_stats.characters }}</span>
+          <span class="stat-label">Characters</span>
+        </div>
+      </div>
+
+      {% if analyzer_readability %}
+      <div class="stats-grid stats-grid-3">
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_readability.lexical_diversity }}%</span>
+          <span class="stat-label">Lexical Diversity (TTR)</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_readability.avg_sentence_length }}</span>
+          <span class="stat-label">Avg Words / Sentence</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ analyzer_readability.reading_time_sec }}s</span>
+          <span class="stat-label">Est. Reading Time</span>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if analyzer_summary %}
+      <div class="summary-box">
+        <div class="summary-header">
+          <h3>TextRank Extractive Summary</h3>
+          <span class="count">Top {{ analyzer_summary|length }} sentences</span>
+        </div>
+        <ol class="summary-list">
+          {% for item in analyzer_summary %}
+          <li>
+            <span>{{ item.sentence }}</span>
+            <small class="score">Centrality {{ item.centrality }}%</small>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+
+      {% if analyzer_keyphrases %}
+      <div class="analyzer-visual-grid">
+        <div class="keyphrase-list">
+          {% for kp in analyzer_keyphrases %}
+          <div class="keyphrase-item" data-kp-index="{{ loop.index0 }}">
+            <div class="keyphrase-top">
+              <span class="keyphrase-name">
+                <span class="swatch-dot" style="background: {{ kp.color }};"></span>
+                {{ kp.phrase }}
+              </span>
+              <span class="score">Hybrid {{ kp.score }} ({{ kp.share }}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ kp.percent }}%; background: {{ kp.color }};"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <aside class="chart-card" aria-label="Keyphrase distribution pie chart">
+          <div class="chart-header">
+            <h3>Keyphrase Distribution</h3>
+            <span class="chart-subtitle">Share of TF-IDF + TextRank weight</span>
+          </div>
+          <div class="pie-wrapper">
+            <svg id="keyphrase-pie" viewBox="0 0 220 220" role="img" aria-label="Pie chart of extracted keyphrases"></svg>
+          </div>
+          <div id="pie-readout" class="pie-readout">Hover a slice to inspect details</div>
+          <ul id="pie-legend" class="pie-legend"></ul>
+        </aside>
+      </div>
+      <script id="keyphrase-data" type="application/json">{{ analyzer_keyphrases | tojson }}</script>
+      {% else %}
+      <p class="note">Not enough distinct terms to extract multi-term keyphrases.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    (function () {
+      document.querySelectorAll('input[type="file"]').forEach((input) => {
+        input.addEventListener('change', () => {
+          const label = document.querySelector(`[data-file-label="${input.id}"]`);
+          if (label) {
+            label.textContent = input.files.length ? input.files[0].name : 'No file selected';
+          }
+        });
+      });
+
+      const dataScript = document.getElementById('keyphrase-data');
+      const svg = document.getElementById('keyphrase-pie');
+      const legend = document.getElementById('pie-legend');
+      const readout = document.getElementById('pie-readout');
+      if (!dataScript || !svg || !legend || !readout) return;
+
+      const items = JSON.parse(dataScript.textContent || '[]');
+      if (!items.length) return;
+
+      const total = items.reduce((sum, item) => sum + (Number(item.score) || 0), 0) || 1;
+      const cx = 110;
+      const cy = 110;
+      const r = 92;
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const listItems = document.querySelectorAll('.keyphrase-item[data-kp-index]');
+
+      function polarToCartesian(angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function setActive(index) {
+        svg.querySelectorAll('[data-slice-index]').forEach((el) => {
+          el.classList.toggle('is-active', Number(el.dataset.sliceIndex) === index);
+        });
+        legend.querySelectorAll('[data-legend-index]').forEach((el) => {
+          el.classList.toggle('is-active', Number(el.dataset.legendIndex) === index);
+        });
+        listItems.forEach((el) => {
+          el.classList.toggle('is-active', Number(el.dataset.kpIndex) === index);
+        });
+        if (index >= 0 && items[index]) {
+          const item = items[index];
+          readout.textContent = `${item.phrase} — ${item.share}% (Score ${item.score})`;
+        } else {
+          readout.textContent = 'Hover a slice to inspect details';
+        }
+      }
+
+      let currentAngle = 0;
+      items.forEach((item, index) => {
+        const value = Number(item.score) || 0;
+        const sliceAngle = (value / total) * 360;
+        let shape;
+
+        if (items.length === 1 || sliceAngle >= 359.9) {
+          shape = document.createElementNS(svgNS, 'circle');
+          shape.setAttribute('cx', cx);
+          shape.setAttribute('cy', cy);
+          shape.setAttribute('r', r);
+        } else {
+          const start = polarToCartesian(currentAngle);
+          const end = polarToCartesian(currentAngle + sliceAngle);
+          const largeArc = sliceAngle > 180 ? 1 : 0;
+          const d = [
+            `M ${cx} ${cy}`,
+            `L ${start.x.toFixed(2)} ${start.y.toFixed(2)}`,
+            `A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
+            'Z',
+          ].join(' ');
+          shape = document.createElementNS(svgNS, 'path');
+          shape.setAttribute('d', d);
+        }
+
+        shape.setAttribute('fill', item.color);
+        shape.setAttribute('stroke', '#fbf7f1');
+        shape.setAttribute('stroke-width', '2');
+        shape.setAttribute('class', 'pie-slice');
+        shape.dataset.sliceIndex = index;
+
+        const title = document.createElementNS(svgNS, 'title');
+        title.textContent = `${item.phrase}: ${item.share}% (Score ${item.score})`;
+        shape.appendChild(title);
+
+        shape.addEventListener('mouseenter', () => setActive(index));
+        shape.addEventListener('mouseleave', () => setActive(-1));
+        svg.appendChild(shape);
+
+        const li = document.createElement('li');
+        li.className = 'pie-legend-item';
+        li.dataset.legendIndex = index;
+
+        const dot = document.createElement('span');
+        dot.className = 'swatch-dot';
+        dot.style.background = item.color;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'pie-legend-name';
+        nameSpan.textContent = item.phrase;
+
+        const shareSpan = document.createElement('span');
+        shareSpan.className = 'pie-legend-share';
+        shareSpan.textContent = `${item.share}%`;
+
+        li.append(dot, nameSpan, shareSpan);
+        li.addEventListener('mouseenter', () => setActive(index));
+        li.addEventListener('mouseleave', () => setActive(-1));
+        legend.appendChild(li);
+
+        currentAngle += sliceAngle;
+      });
+
+      listItems.forEach((el) => {
+        const idx = Number(el.dataset.kpIndex);
+        el.addEventListener('mouseenter', () => setActive(idx));
+        el.addEventListener('mouseleave', () => setActive(-1));
+      });
+    })();
+  </script>
+</body>
+</html>

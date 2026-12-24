@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspace Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <main class="container dashboard-home">
+    <header class="dashboard-header">
+      <div class="eyebrow">SMARTER QUESTIONS, BETTER INSIGHT</div>
+      <h1>Context-Aware Query Recommendation System</h1>
+      <p class="subtitle">Choose Your Next Step.</p>
+    </header>
+
+    <section class="dashboard-section" aria-label="Component selection dashboard">
+      <div class="dashboard-grid">
+        <a class="tool-card tool-card-caramel" href="{{ url_for('predictor') }}">
+          <span class="tool-number">01</span>
+          <div class="tool-card-content">
+            <div class="tool-card-top">
+              <h2>Question Predictor</h2>
+              <span class="tool-state">Open &rarr;</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tool-card tool-card-cocoa" href="{{ url_for('ocr') }}">
+          <span class="tool-number">02</span>
+          <div class="tool-card-content">
+            <div class="tool-card-top">
+              <h2>Image OCR Processor</h2>
+              <span class="tool-state">Open &rarr;</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tool-card tool-card-chestnut" href="{{ url_for('analyzer') }}">
+          <span class="tool-number">03</span>
+          <div class="tool-card-content">
+            <div class="tool-card-top">
+              <h2>Document &amp; Keyphrase Analyzer</h2>
+              <span class="tool-state">Open &rarr;</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="tool-card tool-card-walnut" href="{{ url_for('evaluation') }}">
+          <span class="tool-number">04</span>
+          <div class="tool-card-content">
+            <div class="tool-card-top">
+              <h2>Model Evaluation &amp; Benchmark</h2>
+              <span class="tool-state">Open &rarr;</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>
